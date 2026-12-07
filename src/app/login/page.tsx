@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -18,6 +18,13 @@ export default function LoginPage() {
   const router = useRouter();
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+
+  // Private pages send visitors here as /login?redirect=/create-event
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("redirect")) {
+      toast("Please log in to continue.", { id: "login-required", icon: "🔒" });
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

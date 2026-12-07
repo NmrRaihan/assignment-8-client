@@ -1,6 +1,5 @@
+import { API_URL } from "@/lib/config";
 import type { EventItem } from "@/types/event";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function getUpcomingEvents(limit?: number): Promise<EventItem[]> {
   const query = limit ? `?limit=${limit}` : "";

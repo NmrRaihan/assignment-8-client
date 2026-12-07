@@ -5,6 +5,8 @@ interface FormFieldProps {
   type?: string;
   placeholder?: string;
   autoComplete?: string;
+  defaultValue?: string;
+  min?: string;
   error?: string;
 }
 
@@ -15,6 +17,8 @@ export default function FormField({
   type = "text",
   placeholder,
   autoComplete,
+  defaultValue,
+  min,
   error,
 }: FormFieldProps) {
   return (
@@ -28,6 +32,8 @@ export default function FormField({
         type={type}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        defaultValue={defaultValue}
+        min={min}
         aria-invalid={error ? true : undefined}
         className={`input w-full ${error ? "input-error" : ""}`}
       />
