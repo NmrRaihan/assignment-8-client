@@ -9,3 +9,13 @@ export async function getUpcomingEvents(limit?: number): Promise<EventItem[]> {
   }
   return res.json();
 }
+
+/** Returns null when the event does not exist. */
+export async function getEvent(id: string): Promise<EventItem | null> {
+  const res = await fetch(`${API_URL}/events/${id}`, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(`Could not load the event (${res.status})`);
+  }
+  return res.json();
+}
