@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { auth } from "@/lib/auth";
+import { getSessionCookie } from "better-auth/cookies";
 
-// Runs on the server before a private page is sent. The check reads the login
-// cookie, so reloading a private page keeps you logged in.
-export async function proxy(request: NextRequest) {
-  const session = await auth.api.getSession({ headers: request.headers });
+// Runs before a private page is sent. It only checks that the login cookie
+// exists, so it works on the edge without touching the database.
+export function proxy(request: NextRequest) {
+  const sessionCookie = getSessionCookie(request);
 
-  if (!session?.user) {
+  if (!sessionCookie) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
