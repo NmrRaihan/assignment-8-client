@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { CalendarIcon, MapPinIcon } from "@/components/icons";
+import { todayInDhaka } from "@/lib/dates";
 import { formatEventDate } from "@/lib/format";
 import type { EventItem } from "@/types/event";
 
 export default function EventCard({ event }: { event: EventItem }) {
+  const ended = event.date < todayInDhaka();
+
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-base-100 shadow-sm ring-1 ring-base-300 transition hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-[16/10] w-full bg-base-300">
@@ -16,6 +19,11 @@ export default function EventCard({ event }: { event: EventItem }) {
         <span className="badge badge-primary absolute left-3 top-3 font-medium">
           {event.type}
         </span>
+        {ended && (
+          <span className="badge badge-neutral absolute right-3 top-3 font-medium">
+            Ended
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
