@@ -1,18 +1,22 @@
 import { authedFetch } from "@/lib/clientApi";
 import type { EventFormValues, FieldErrors } from "@/lib/eventValidation";
 
+const NETWORK_ERROR = "Could not reach the server. Please check your connection.";
+
 export type ActionResult =
   | { ok: true }
   | { ok: false; reason: "invalid"; errors: FieldErrors }
   | { ok: false; reason: "unauthorized" }
   | { ok: false; reason: "failed"; message: string };
 
-export async function createEvent(values: EventFormValues): Promise<ActionResult> {
+async function submitEvent(
+  path: string,
+  method: "POST" | "PUT",
+  values: EventFormValues,
+  failMessage: string,
+): Promise<ActionResult> {
   try {
-    const res = await authedFetch("/events", {
-      method: "POST",
-      body: JSON.stringify(values),
-    });
+    const res = await authedFetch(path, { method, body: JSON.stringify(values) });
 
     if (!res) return { ok: false, reason: "unauthorized" };
     if (res.ok) return { ok: true };
@@ -23,17 +27,39 @@ export async function createEvent(values: EventFormValues): Promise<ActionResult
     }
     if (res.status === 401) return { ok: false, reason: "unauthorized" };
 
+    return { ok: false, reason: "failed", message: body.msg ?? failMessage };
+  } catch {
+    return { ok: false, reason: "failed", message: NETWORK_ERROR };
+  }
+}
+
+export const createEvent = (values: EventFormValues) =>
+  submitEvent("/events", "POST", values, "Could not create the event. Please try again.");
+
+export const updateEvent = (id: string, values: EventFormValues) =>
+  submitEvent(`/events/${id}`, "PUT", values, "Could not update the event. Please try again.");
+
+export type DeleteResult =
+  | { ok: true }
+  | { ok: false; reason: "unauthorized" | "failed"; message: string };
+
+export async function deleteEvent(id: string): Promise<DeleteResult> {
+  try {
+    const res = await authedFetch(`/events/${id}`, { method: "DELETE" });
+
+    if (!res || res.status === 401) {
+      return { ok: false, reason: "unauthorized", message: "Please log in again." };
+    }
+    if (res.ok) return { ok: true };
+
+    const body = await res.json().catch(() => ({}));
     return {
       ok: false,
       reason: "failed",
-      message: body.msg ?? "Could not create the event. Please try again.",
+      message: body.msg ?? "Could not delete the event. Please try again.",
     };
   } catch {
-    return {
-      ok: false,
-      reason: "failed",
-      message: "Could not reach the server. Please check your connection.",
-    };
+    return { ok: false, reason: "failed", message: NETWORK_ERROR };
   }
 }
 
@@ -64,11 +90,7 @@ export async function joinEvent(eventId: string): Promise<JoinResult> {
       message: body.msg ?? "Could not join the event. Please try again.",
     };
   } catch {
-    return {
-      ok: false,
-      reason: "failed",
-      message: "Could not reach the server. Please check your connection.",
-    };
+    return { ok: false, reason: "failed", message: NETWORK_ERROR };
   }
 }
 

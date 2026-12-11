@@ -13,7 +13,8 @@ export interface EventFormValues {
 export type FieldErrors = Partial<Record<keyof EventFormValues, string>>;
 
 export function readEventValues(form: FormData): EventFormValues {
-  const get = (key: keyof EventFormValues) => String(form.get(key) ?? "").trim();
+  const get = (key: keyof EventFormValues) =>
+    String(form.get(key) ?? "").trim();
   return {
     title: get("title"),
     description: get("description"),
@@ -45,7 +46,10 @@ function isHttpUrl(value: string) {
 }
 
 // The server checks the same rules again, because it can never trust the browser.
-export function validateEventForm(values: EventFormValues): FieldErrors {
+export function validateEventForm(
+  values: EventFormValues,
+  currentDate?: string,
+): FieldErrors {
   const errors: FieldErrors = {};
 
   if (values.title.length < 3 || values.title.length > 100) {
@@ -58,7 +62,8 @@ export function validateEventForm(values: EventFormValues): FieldErrors {
     errors.type = "Please choose an event type.";
   }
   if (!isHttpUrl(values.thumbnail)) {
-    errors.thumbnail = "Please enter a valid image link starting with http:// or https://";
+    errors.thumbnail =
+      "Please enter a valid image link starting with http:// or https://";
   }
   if (values.location.length < 3 || values.location.length > 120) {
     errors.location = "Location must be 3 to 120 characters.";
@@ -66,7 +71,7 @@ export function validateEventForm(values: EventFormValues): FieldErrors {
 
   if (!isRealDate(values.date)) {
     errors.date = "Please choose a valid date.";
-  } else if (values.date <= todayInDhaka()) {
+  } else if (values.date <= todayInDhaka() && values.date !== currentDate) {
     errors.date = "The event date must be in the future.";
   }
 

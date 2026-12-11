@@ -16,5 +16,11 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/create-event", "/manage-events", "/joined-events", "/profile/:path*"],
+    matcher: [
+    "/create-event",
+    "/manage-events",
+    "/joined-events",
+    "/update-event/:path*",
+    "/profile/:path*",
+  ],
 };

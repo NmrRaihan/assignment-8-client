@@ -14,13 +14,14 @@ import { useTomorrow } from "@/lib/useTomorrow";
 
 interface EventFormProps {
   initialValues?: Partial<EventFormValues>;
+  currentDate?: string;
   submitLabel: string;
-  /** Return the server's field errors if it rejected the form. */
   onSubmit: (values: EventFormValues) => Promise<FieldErrors | void>;
 }
 
 export default function EventForm({
   initialValues = {},
+  currentDate,
   submitLabel,
   onSubmit,
 }: EventFormProps) {
@@ -32,7 +33,7 @@ export default function EventForm({
     e.preventDefault();
     const values = readEventValues(new FormData(e.currentTarget));
 
-    const found = validateEventForm(values);
+    const found = validateEventForm(values, currentDate);
     setErrors(found);
     const firstError = Object.values(found)[0];
     if (firstError) {
